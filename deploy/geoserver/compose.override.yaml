@@ -1,0 +1,19 @@
+# Safe-to-Host overrides for the developer's GeoServer stack
+# (NMCG_Dashboard-main/geoserver/compose.geoserver.yaml). Copy next to that file and run:
+#   docker compose -f compose.geoserver.yaml -f compose.override.yaml up -d
+services:
+  geoserver:
+    # Pin a tested version instead of :latest (reproducible, auditable builds).
+    # 3.0.2 is what :latest resolves to as of 2026-11; first check what the server runs
+    # (docker inspect nmcg_geoserver --format '{{.Config.Image}}' and the GeoServer
+    # "About" page) and pin that exact version so the data_dir is not migrated by surprise.
+    image: kartoza/geoserver:3.0.2
+    # Loopback only: GeoServer is reached by the Node API, never directly from the internet.
+    ports: !override
+      - "127.0.0.1:${GEOSERVER_PORT:-8950}:8080"
+    # The admin password must come from the git-ignored .env, never a default.
+    environment:
+      - GEOSERVER_ADMIN_PASSWORD=${GEOSERVER_ADMIN_PASSWORD:?set GEOSERVER_ADMIN_PASSWORD in .env}
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped

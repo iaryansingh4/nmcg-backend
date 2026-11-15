@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "baseUrl": ".",
+    "paths": {
+      "#services/*": ["services/*"],
+      "#constants/*": ["constants/*"],
+      "#middleware/*": ["middleware/*"],
+      "#utils/*": ["utils/*"],
+      "#config/*": ["api/config/*"],
+      "#api/*": ["api/*"]
+    }
+  },
+  "exclude": ["node_modules"]
+}

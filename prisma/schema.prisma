@@ -1,0 +1,52 @@
+// NMCG dashboard database (PostgreSQL + PostGIS, shared with GeoServer).
+//
+// Only the two tables this service WRITES are modelled here. The analytics tables
+// below were loaded by pandas/geopandas and may lack primary keys or use column
+// names with spaces, so they are read through parameterised `prisma.$queryRaw`
+// in each module's model.js instead of generated models:
+//
+//   tbl_water_quality_parameters_data, tbl_sp_parameters      -> api/water_body_charts
+//   tbl_survey_responses                                     -> api/survey_responses
+//   gtbl_population_density ("Sector Number", "Density", …)  -> api/population
+//   tbl_qual2k_pram ("Distance", "Value", "Parameter", …)     -> api/qual2k_charts
+//   tbl_remote_sensing_indices ("Date", "SP_ID", "Index", …)  -> api/remote_sensing_charts
+//   gtbl_* PostGIS vector layers (geometry column "geometry") -> api/download
+//
+// NEVER run `prisma migrate` or `prisma db push` against this database.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model tbl_users {
+  // Primary key is filled from the `users_id_seq` sequence by the model layer
+  // (the legacy SQLAlchemy table has no column default).
+  user_id       Int       @id(map: "users_pkey")
+  email         String    @unique
+  username      String    @unique
+  password_hash String
+  role          String    @default("user")
+  created_by    Int?
+  updated_by    Int?
+  is_deleted    Boolean?  @default(false)
+  created_date  DateTime? @default(now()) @db.Timestamp(6)
+  updated_date  DateTime? @db.Timestamp(6)
+  is_activated  Boolean   @default(true)
+}
+
+model tbl_file_metadata {
+  id            Int       @id @default(autoincrement())
+  file_name     String
+  file_path     String
+  relative_path String
+  file_type     String    @db.VarChar(10)
+  is_deleted    Boolean?  @default(false)
+  created_date  DateTime? @default(now()) @db.Timestamp(6)
+  updated_date  DateTime? @db.Timestamp(6)
+
+  @@index([file_name])
+}
